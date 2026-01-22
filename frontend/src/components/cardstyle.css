@@ -1,0 +1,123 @@
+.card {
+  width: 100%;
+  width: 300px;
+  height: 250px;
+  margin: 1rem auto;
+  perspective: 1000px;
+  cursor: pointer;
+}
+
+.card-2 {
+  width: 100%;
+  max-width: 500px; /* Prevents overflow */
+  height: 250px;
+  margin: 1rem auto;
+  perspective: 1000px;
+  cursor: pointer;
+}
+
+/* Flip Animation */
+.card-inner, .card-2-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.6s;
+  transform-style: preserve-3d;
+}
+
+.card:hover .card-inner, .card-2:hover .card-2-inner {
+  transform: rotateY(180deg);
+}
+
+/* Front & Back Styling */
+.card-front, .card-back, .card-2-front, .card-2-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  flex-direction: column;
+  text-align: center;
+}
+
+.card-front, .card-2-front {
+  background: white;
+  border: 1px solid #e5e7eb;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transition: box-shadow 0.3s;
+}
+
+.card-back, .card-2-back {
+  background-color: rgba(244, 210, 220, 0.926);
+  transform: rotateY(180deg);
+  padding: 1.5rem;
+  overflow: hidden;
+}
+
+.card img, .card-2 img {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+}
+
+.card-back::before,
+  .card-back::after, .card-2-back::before,
+  .card-2-back::after {
+      content: "";
+      position: absolute;
+      width: 100px;  
+      height: 100px;
+      background: rgb(233, 68, 68);
+      border-radius: 50%;
+  }
+  
+  .card-back::before,.card-2-back::before {
+      bottom: -30px;  
+      left: -30px;
+  }
+  
+  .card-back::after,.card-2-back::after {
+      top: -30px; 
+      right: -30px;
+  }
+
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .grid {
+      grid-template-columns: 1fr 1fr; /* 2 columns on medium screens */
+  }
+}
+
+@media (max-width: 768px) {
+  .grid {
+      grid-template-columns: 1fr; 
+  }
+
+  .card, .card-2 {
+      max-width: 90%; /* Reduce width for small screens */
+      height: 250px; /* Adjust height dynamically */
+  }
+
+  .card-back, .card-2-back {
+      padding: 1rem;
+  }
+
+  .card img, .card-2 img {
+      width: 80px;
+      height: 80px;
+  }
+
+  .card h3, .card-2 h3 {
+      font-size: 1.5rem;
+  }
+
+  .card p, .card-2 p {
+      font-size: 1rem;
+  }
+}
