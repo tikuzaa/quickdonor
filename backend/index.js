@@ -1,51 +1,52 @@
-import express from 'express';
-import mongoose from 'mongoose';
-import dotenv from 'dotenv';
-import cookieParser from 'cookie-parser';
-import cors from 'cors';
-import userRouter from './routers/userRouter.js'
-import donorRouter from './routers/donorRouter.js'
-import User from './models/usermodel.js';
+import express from "express";
+import mongoose from "mongoose";
+import dotenv from "dotenv";
+import cookieParser from "cookie-parser";
+import cors from "cors";
+import userRouter from "./routers/userRouter.js";
+import donorRouter from "./routers/donorRouter.js";
+import User from "./models/usermodel.js";
 import nodemailer from "nodemailer";
-import { WebSocket, WebSocketServer } from 'ws';
-import { bloodCompatibility } from './controllers/donorController.js';
+import { WebSocket, WebSocketServer } from "ws";
+import { bloodCompatibility } from "./controllers/donorController.js";
 dotenv.config();
 mongoose
   .connect(process.env.MONGO_URI)
   .then(() => {
-    console.log('Connected to the Database...');
+    console.log("Connected to the Database...");
   })
   .catch((e) => {
     console.log(e);
   });
 const app = express();
-app.use(cors({
-  origin: 'http://localhost:5173',
-  methods: ['GET', 'POST', 'PUT', 'DELETE'],
-  credentials: true,
-}));
+app.use(
+  cors({
+    origin: process.env.FRONTEND_URL || "http://localhost:5173",
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    credentials: true,
+  }),
+);
 app.use(express.json());
 app.use(cookieParser());
 
-app.get('/', async (req, res) => {
+app.get("/", async (req, res) => {
   const users = await User.find();
   console.log(users);
   return res.status(200).json(users);
-})
+});
 app.use("/auth", userRouter);
-app.use('/find-donor', donorRouter);
+app.use("/find-donor", donorRouter);
 
 const PORT = process.env.PORT;
 app.listen(PORT, () => {
   console.log(`Server is up & running on port ${PORT}`);
 });
 
-
 const wss = new WebSocketServer({ port: 3001 });
-wss.on('connection', (ws) => {
-  console.log('New client connected');
+wss.on("connection", (ws) => {
+  console.log("New client connected");
 
-  ws.on('message', (msg) => {
+  ws.on("message", (msg) => {
     console.log(`Message received: ${msg}`);
     wss.clients.forEach((client) => {
       if (client !== ws && client.readyState === WebSocket.OPEN) {
@@ -54,8 +55,8 @@ wss.on('connection', (ws) => {
     });
   });
 
-  ws.on('close', () => {
-    console.log('Client disconnected');
+  ws.on("close", () => {
+    console.log("Client disconnected");
   });
 });
 
@@ -75,7 +76,10 @@ app.post("/mail-donors", async (req, res) => {
   console.log(eligibleTypes);
 
   try {
-    const donors = await User.find({ bloodtype: eligibleTypes, canDonate: true });
+    const donors = await User.find({
+      bloodtype: eligibleTypes,
+      canDonate: true,
+    });
 
     if (donors.length === 0) {
       return res.status(404).json({ message: "No donors found" });
@@ -99,7 +103,7 @@ app.post("/mail-donors", async (req, res) => {
           } else {
             console.log(`Email sent to ${donor.email}:`, info.response);
           }
-        }
+        },
       );
     });
     // Store notification in DB
@@ -113,7 +117,7 @@ app.post("/mail-donors", async (req, res) => {
             read: false,
           },
         },
-      }
+      },
     );
 
     // Send WebSocket Notification to Online Users
@@ -121,7 +125,10 @@ app.post("/mail-donors", async (req, res) => {
       wss.clients.forEach((client) => {
         if (client.readyState === 1) {
           client.send(
-            JSON.stringify({ email: donor.email, message: notificationMessage })
+            JSON.stringify({
+              email: donor.email,
+              message: notificationMessage,
+            }),
           );
         }
       });
